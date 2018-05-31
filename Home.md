@@ -1,27 +1,26 @@
-Welcome to the QCoo-Code wiki!
-Here we list a protocol Doc about QCoo; developers can refer the Doc for more joys;
-QCoo硬件协议详解
-目录
-QCoo硬件协议详解	1
-说明	2
-QCoo硬件与智能设备之间的通讯总体分为两类：	2
-一、执行类：	2
-二、查询类：	3
-协议设计格式	3
-一、控制LED方法1  ： 0x41	3
-二、控制LED方法2 ：  0x11	3
-三、控制LED方法3  ：  0x14	4
-四、刷新显示  ：  0x03	4
-五、设置亮度  ：  0x20	5
-六、特效切换   ：   0x05	5
-七、关机   ：   0x15	5
-八、马达震动	: 0x16	6
-九、设置连接状态	： 0x20	6
-十、保存亮度	 ：  0x45	6
-十一、骰子模式	 ：  0x42	7
-十二、初始化陀螺仪	 ：  0x43	7
-十三、查询电压	 ：  0x17	7
-十四、查询充电状态	 ：  0x18	8
+QCoo  Protocol
+Catalog 
+QCoo  Protocol	1
+Comment	2
+There are Two Ways For Communication  :	2
+One 、Execute :	2
+Two、Query :	3
+Protocol Date Format	3
+Three 、Control LED method One  :  0x41	3
+Four 、Control LED method Two :   0x11	3
+Five 、Control Method Three   :   0x14	4
+Six、fresh display   :   0x03	4
+Seven 、Brightness Setting   :   0x04	5
+Eight 、Change Effect    :    0x05	5
+Nine 、Power    :    0x15	5
+Ten 、Motor Shake 	 :  0x16	6
+Eleven 、Set Connection 	： 0x20	6
+Twelve 、Save Brightness 	：  0x45	6
+Thirteen 、Dice Mode	 ：  0x42	7
+Fourteen 、initialize Gyro	 ：  0x43	7
+Fifteen 、Query Voltage 	 ：  0x17	7
+Sixteen 、Query Charging Status 	 ：  0x18	8
+Seventeen、Developr Mode    :    0x05	8
 
 
 
@@ -30,10 +29,13 @@ QCoo硬件与智能设备之间的通讯总体分为两类：	2
 
 
 
-项目名称	版本号	备注	修改日期	修改人
-QCoo	2.0.2	完成所有用到的协议	2016.09.01	梁宇
-QCoo	2.0.3	修改LED0错误	2016.09.21	梁宇
-QCoo	2.0.4	KS版本：修改波特率	2017.01.03	梁宇
+Project Name	Version	Comment	Date	perator
+QCoo 	2.0.2	Finish Protocol	2016.09.01	Yu Liang
+QCoo 	2.0.3	Fix LED0 Bugs	2016.09.21	Yu Liang
+QCoo 	2.0.4	Change Baud rate	2017.01.03	Yu Liang
+QCoo 	2.0.5	Add English	2017.05.09	Yu Liang
+QCoo	2.0.6	Fix cmd	2018.05.31	Yu Liang
+QCoo	2.0.7	Add DEV_MODE	2018.05.31	Yu Liang
 
 
 
@@ -45,172 +47,178 @@ QCoo	2.0.4	KS版本：修改波特率	2017.01.03	梁宇
 
 
 
-说明
-QCoo硬件深度兼容Arduino，具备Arduino的处理器和Arduino的Bootloader，可以使用Arduino的IDE对QCoo硬件进行重新烧写固件（底层二次开发）操作。注意在Arduino IDE里面选择UNO板即可。
-关于对QCoo硬件的理解：实际上QCoo硬件可以抽象的理解为一个显示器，这个显示器可以通过蓝牙与智能设备通讯，智能设备可以通过命令的形式对QCoo进行控制，主要控制LED灯的显示效果，包括颜色、亮度、位置等信息。同时QCoo硬件也不完全是执行者，他也会与手机交互，由于QCoo硬件上挂载了姿态传感器，那么QCoo硬件就会上报给智能设备姿态信息，这些信息通过智能设备的处理，可以得知QCoo硬件的姿态变化，从而智能设备可以更有效的与QCoo交互，每当智能设备向QCoo硬件发送一条命令后，QCoo硬件都会告诉主机，是否执行了，或者是否执行成功等信息。这样保证了通讯的健壮性。
-QCoo硬件与智能设备之间的通讯总体分为两类：
-一类是智能设备发送执行命令让QCoo执行；
-另一类是智能设备发送查询命令，查询QCoo硬件的当前状态；
-以下的协议内容会根据以上两类展开，分为执行类和查询类。通讯协议的定制决定着通讯效率，高效的通讯可以保证显示的实时性，体验就会好。
-一、执行类：
-1.	控制LED方法1
-2.	控制LED方法2
-3.	控制LED方法3
-4.	刷新显示
-5.	设置亮度
-6.	特效切换
-7.	关机
-8.	马达震动
-9.	设置连接状态
-10.	保存亮度
-11.	骰子模式
-12.	初始化陀螺仪
-二、查询类：
-13.	查询颜色
-14.	查询电压
-15.	查询充电状态
-协议设计格式
-起始码1	起始码2	长度标识	命令ID	动作	命令字	数据
-0xf0	0x55	表示命令长度(去除起始位和长度标识本身)	用于指示命令index(用于主机区分异步命令)	标识控制指令和查询指令
-0x02 控制
-0x01 查询	以上的两大类，一类是执行的，一类是查询的	命令字带的参数用来辅助完成命令字的功能
+Comment
+QCoo  is compatible for Arduino, and it has the same bootloader with Arduino UNO;you can use Arduino IDE update your firmware.
+What’s QCoo  : 
+Maybe you can regard QCoo  as a display device which can community via BLE with smart phone .and the smart phone can send command to QCoo  to control leds containing brightness color position etc.
+QCoo  is not completely a executor ,QCoo  will update the gyro date to smart phone via BLE .And every time Smart Phone send a command to QCoo ,QCoo  will send back a request OK message to Smart Phone if QCoo  has executed the command successfully .So the communication is stable By this way .
+ 
+There are Two Ways For Communication  : 
+One 、Execute : 
+1.Control LED method One 
+2.Control LED method two 
+3.Control LED method three  
+4.Fresh display 
+5.Brightness setting 
+6.Change effect
+7.Power OFF
+8.Motor shake setting 
+9.Set Connection 
+10.Save Brightness
+11.Dice Mode
+12.Initialization Gyro
+13.Developer Mode
+Two、Query : 
+14.Query Color
+15.Query Voltage 
+16.Query Change State 
+Protocol Date Format 
+Start 1	Start 2	Length 	CMD ID(Not  use)	Operating 	CMD	数据
+0xf0	0x55	Protocol Length except  start or end	index(Master device used for detect if COM is asynchronous)	
+0x02 execute
+0x01 query	Detail CMD for
+Execute and Query  	Parameter for CMD
 
-QCoo硬件有六个面标记为0x01,、0x02、0x03、0x04、0x05、0x06；
-QCoo硬件有30种颜色存在硬件本地，编号为0x00~0x29；
-QCoo硬件设置亮度的标准是0~255，亮度顺次增加，用十六进制表示为0x00~0xFF；
-QCoo硬件为标准串口通讯，波特率默认为9600；
+QCoo  has six faces they are marked as 0x01,、0x02、0x03、0x04、0x05、0x06
+QCoo  has 30 color saved in local storage marked as :  0x00~0x29
+QCoo  has 256 brightness level marked as  : 0x00~0xFF(Brightness less than 10 marked as 10)
+QCoo  has a hardware serial port and communication baud rate is 9600
 
-一、控制LED方法1  ： 0x41
-起始码	长度标识	命令ID	动作	命令字	颜色编码	灯序号
+Three 、Control LED method One  :  0x41
+Start Code	Length 	CMD ID	Operating 	CMD	Color Index	LED Index
 0xF0 0x55	0x05	0x00	0x02	0x41	0x01	0x7D
-发送以上数据：F05505410241017D 给QCoo硬件
-1.	效果：第125颗灯点亮，颜色为颜色编码的1号颜色，该命令的命令字为0x41，代表“控制LED方法1”。
-2.	参数：数据是0x01 和 0x7D者两个参数的意义分别代表所要操作灯的颜色和灯的ID号码。
-3.	返回值：无
-4.	注意：这个命令适合一次操作一个LED，尤其适合贪吃蛇的显示。
+Send date F05505410241017D to QCoo  Via serial port
+1.What you will see：Number 125(LED Index 0x07) LED will be lighted and it’s color is Color Index 1(0x01);CMD 0x41 means Control LED Method One;
+2.Return Value  :  None
+3.Notice  : this CMD especially suitable for single led operating ,and this CMD is used to control snake (QCoo  game );
 
-二、控制LED方法2 ：  0x11
-起始码	长度
-标识	命令
-ID	动作	命令字	面编号	颜色
-编码	数据1	数据2	数据3	数据4
+Four 、Control LED method Two :   0x11
+Start Code 	Length 	CMD ID	Operation 	CMD 	Face ID	Color 
+ID	Data 1	Data 2	Data 3	Data 4
 0XF0
 0x55	0x09	0x00	0x02	0x11	0x01	0x01	0x01	0x02	0x02	0x01
-发送以上数据：F05509000211010101020201 给QCoo硬件：
-1.	效果：面编号为0x01 的面上，某些灯颜色会变为颜色编号1的颜色。该命令的命令字为0x11，代表“控制LED方法2”.
-2.	参数：数据1~数据4用来表示面上的灯，可以说这四个数据可以任意表示面上灯的亮灭状态。
-3.	返回值：无
-4.	注意：关于这四个数据如何获取，QCoo团队设计了一款专门的软件，用来生成数据1~数据4。
+Send Data F05509000211010101020201 to QCoo  via serial port  : 
+1.Effect : There will be some LEDs are lighted in color 1(Color ID) on face 1(Face ID),CMD 0x11 means control LED method two ;
+2.Parameter : data 1 to data 4 stands for led in one face they are marked as 0 or 1;0 means dime ,1 means light .
+3.Return Value  : None 
+4.Notice：About the data 1 to data 4 detail meanings QCoo  Team made a Software on how to easily make your LEDs;
 
-三、控制LED方法3  ：  0x14
-起始码	长度标识	命令ID	动作	命令字	面编号	颜色编号
+Five 、Control Method Three   :   0x14
+Start Code 	Length 	CMD ID	Operating 	CMD 	Face ID	Color ID
 0xF0 0x55	0x05	0x00	0x02	0x14	0x01	0x12
-发送数据F055050002130112 给QCoo硬件：
-1.	效果：面标号为0x01的面上，全部灯的颜色变为颜色编号为12 的颜色。该命令的命令字代表“控制LED方法3”。
-2.	参数：面编号0x01 代表第一面，参数颜色编号0x12 代表颜色编号为12 的颜色。
-3.	返回值：无
-4.	该条命令适合刷单独的面，制作特效使用。
+Send Data F055050002130112 to QCoo  via serial port  : 
+1.Effect：All the LEDs color in face1 turn to color index 0x12;This CMD means face color change 
+2.Return Value  : None 
+3.Notice :  this CMD suit for face color changing .
 
-四、刷新显示  ：  0x03
-起始码	长度标识	命令ID	动作 	命令字
+Six、fresh display   :   0x03
+Start Code 	Length 	CMD ID	Operating  	CMD 
 0xF0 0x55	0x03	0x00	0x02	0x03
-发送 F05503000203 给QCoo硬件：
-1.	效果：强制刷新当前QCoo当前显示。
-2.	参数：该命令没有参数。
-3.	返回值：无
-4.	注意：QCoo接到命令后就会执行刷新，这个命令很少用，因为每条显示指令都有发数据刷新功能。
+Send  CMD  F05503000203 to QCoo serial port  : 
+1.Effect : fore fresh current date to display 
+2.Parameter : No Parameter 。
+3.Return  Value : None 
+4.Notice : This CMD is not used frequently ,because every CMD has Fresh Function .
 
-五、设置亮度  ：  0x20
-起始码	长度标识	命令ID	动作	命令字	参数
+Seven 、Brightness Setting   :   0x04
+Start Code 	Length 	CMD ID	Operation 	CMD 	Parameter 
 0xF0 0x55	0x04	0x00	0x02	0x04	0x20
-发送 F0550400020420 给QCoo硬件：
-1.	效果：接到命令后获取设置亮度的参数，然后设置QCoo硬件的亮度，然后刷新显示。
-2.	参数：全局亮度设置为参数0x20 的对应十进制数据为32。
-3.	返回值：F0 55 01 00 10 0D 0A
-4.	注意：显示会实时刷新，当设置亮度为0x00 的时候QCoo不会接受，最小亮度为0x0A（十进制为10），目的是为了防止错误设置亮度，以后的显示无法呈现效果。
+Send CMD  F0550400020420 to QCoo serial port  : 
+1.Effect : while QCoo received the CMD Brightness will be changed to 0x20 (0x00-0xff)
+2.Parameter : Brightness set to 0x20(HEX) means 32(DEC )
+3.Return Value : F0 55 01 00 10 0D 0A(means execute successfully )
+4.Notice : Brightness setting will fresh immediately ,when parameter set to 0x00 ,QCoo will not execute ,for the minimum brightness is 0x0A(HEX).
 
-六、特效切换   ：   0x05
-起始码	长度标识	命令ID	动作	命令字	参数
+Eight 、Change Effect    :    0x05
+Start Code 	Length 	CMD ID	Operation 	CMD 	Parameter 
 0xF0 0x55	0x04	0x00	0x02	0x05	0x01
-发送 F0550400020501 给QCoo硬件的：
-1.	效果：切换到特效模式，并且显示特效1对应的特效，命令字0x05代表的意义就是切换特效。
-2.	参数：参数0x01 代表切换到的特效，硬件上设置了六个特效，但是实际使用了四个特效
-值得注意的是，参数为0x00的时候特效效果关闭
-3.	返回值：F0 55 01 00 10 0D 0A
-4.	注意：当你准备从特效里面跳出来的时候切记要关闭特效，然后发送其他命令才有意义。关闭特效的指令为F0550400020500。
+Send CMD  F0550400020501 to QCoo Serial port  : 
+1.Effect : Switch to Effect Mode ,and current mode is Effect 0x01,CMD 0x05 means Change Effect .
+Parameter : there are four effect ,and effect 0x00 means quite effect Mode ;
+2.Return : F0 55 01 00 10 0D 0A(execute  successfully )
+3.Notice : you have to send F0550400020500 to quite effect mode if you want make other display .
 
-七、关机   ：   0x15
-起始码	长度标识	命令ID	动作	命令字	参数
+Nine 、Power    :    0x15
+Start Code 	Length 	CMD ID	Operation 	CMD	Parameter 
 0xF0 0x55	0x04	0x00	0x02	0x05	0x0A
-发送F055040002050A 给QCoo硬件：
-1.	效果：接到命令后，马上关机，没有返回值。
-2.	参数：参数0x0A没有实际意义，目的是防止解析有误，误关机。
-3.	返回值：F0 55 01 00 10 0D 0A
-4.	注意：关机后一切操作无效，需要重新摇一摇启动QCoo。
+Send  F055040002050A to QCoo serial port : 
+1.Effect：if CMD is received by QCoo,All the QCoo faces will be turn Red and power of for few seconds.
+2.Parameter：Parameter 0x0A has no meanings,0x0A prevent parsing CMD with Mistake.
+3.Return Value : F0 55 01 00 10 0D 0A
+4.Notice : If you have power off the QCoo,you have to shake it to power on ,or all the operation will not be responsed.
 
-八、马达震动	:	0x16
-起始码	长度标识	命令ID	动作	命令字	震动强度	震动时间
+Ten 、Motor Shake 	 : 	0x16
+Start Code 	Length 	CMD ID	Operation 	CMD 	Shake Strength 	Duration 
 0xF0 0x55	0x05	0x00	0x02	0x16	0x7D	0xFF
-发送F055050002167DFF给QCoo硬件：
-1.	效果：接到指令后马达开始震动，震动的强度为0x7D，震动持续时间为0xFF；
-2.	参数：震动强度从0x00~0xFF，震动依次增强，震动持续时间从0x00~0xFF依次增长。
-3.	返回值：F0 55 01 00 10 0D 0A
-4.	注意：马达震动为独立行为，不影响其他指令执行。
+Send F055050002167DFF to QCoo Serial  Port
+1.Effect ：After received CMD,Motor start shaking ,strength is0x7D,the shake will last 0xff;
+2.Parameter ：Shake Strength from 0x00 to 0xff; shake Time  from 0x00 to 0xff;
+3.Return Value ：F0 55 01 00 10 0D 0A(execute successfully )
+4.Notice ：Motor shaking is independence behavior ,not influence other CMDs;
 
-九、设置连接状态	：	0x20
-起始码	长度标识	命令ID	动作	命令字	参数
+Eleven 、Set Connection 	：	0x20
+Start Code 	Length 	CMD ID	Operation 	CMD	Parameter 
 0xF0 0x55	0x04	0x00	0x02	0x020	0x01
-发送F0550400022001给QCoo硬件
-1.	效果：QCoo接到这条命令后会进入工作状态。
-2.	参数：参数0x01的意义是APP主动与QCoo硬件连接，参数0x00的意义是APP主动与QCoo断开连接
-3.	返回值：F0 55 01 00 10 0D 0A
-4.	注意：只有连接成功后所有命令才有意义，在新版本固件中也可以跳过连接，直接发送命令。当APP发送
-F0550400022000 给QCoo后，如果三分钟没有连接QCoo并且没有动过QCoo，QCoo硬件会主动关机，降低电能消耗。
-
-十、保存亮度		：		0x45
-起始码	长度标识	命令ID	动作	命令字	参数
+Send CMD F0550400022001 to QCoo serial port 
+1.Effect：QCoo will work normal until received this CMD。
+2.Parameter : Parameter 0x01means establish connection and Parameter 0x00 means Smart Phone cut the connection initially 
+3.Return Value : F0 55 01 00 10 0D 0A(execute successfully )
+4.Notice : All the CMD will not work until Connection is established .while in new firmware ,you can jump the connection ,send CMD directory ,and if you power on QCoo and don’t connect it to Smart Phone or don’t touch it for 3 minutes ,QCoo will turn itself off automatically .
+Twelve 、Save Brightness 	：		0x45
+Start Code 	Length 	CMD ID	Operation 	CMD 	Parameter 
 0xF0 0x55	0x04	0x00	0x02	0x045	0x3C
-发送F055040002453C 给QCoo硬件：
-1.	效果：QCoo没有明显效果，只是把当前参数的亮度存储在EEPROM里面，重启后亮度信息不会丢失。
-2.	参数：参数存储着亮度的信息，从0x00~0xFF（实际效果从0x0A开始）
-3.	返回值：F0 55 01 00 10 0D 0A
-4.	注意：该命令将信息存储在EEPROM里面，每次开机QCoo硬件回去读取亮度信息作为初始化亮度。
+Send  CMD F055040002453C to QCoo serial port  : 
+1.Effect：There will no effect on QCoo,this operation only save the brightness value to EEPROM ,after you power off the QCoo ,the brightness value will not lost.
+2.Parameter : stands for brightness value ,from 0x00-0xff (in fact from 0x0A)
+3.Return Value : F0 55 01 00 10 0D 0A(execute successfully)
+4.Notice : This value will be store into QCoo ,every time QCoo power on,it will take the brightness value as default brightness setting value.
 
-十一、骰子模式		：		0x42
-起始码	长度标识	命令ID	动作	命令字	参数
+Thirteen 、Dice Mode		：		0x42
+Start Code 	Length	CMD ID	Operation	CMD	Parameter 
 0xF0 0x55	0x04	0x00	0x02	0x042	0x01
-发送F0550400024201给QCoo硬件：
-1.	效果：QCoo硬件会进入骰子模式，拿起QCoo就可以当骰子使用。
-2.	参数：该命令参数有两个，0x01 代表进入骰子命令，0x00代表退出骰子命令。
-3.	返回值：F0 55 01 00 10 0D 0A
-4.	注意：该模式可以触发QCoo内置的骰子模式，退出使用的时候需要发送F0550400024201给QCoo硬件。
+Send CMD F0550400024201to QCoo serial port 
+1.Effect：Into Dice Mode ,you can play QCoo as a dice.
+2.Parameter : 0x01 means step into Dice Mode ,0x00 means quite Dice Mode . 
+3.Return Value : F0 55 01 00 10 0D 0A
+4.Notice : if you want exit dice Mode you have to send F0550400024201to quite .
 
-十二、初始化陀螺仪		：		0x43		
-起始码	长度标识	命令ID	动作	命令字	参数
+Fourteen 、initialize Gyro		：		0x43		
+Start Code 	Length 	CMD ID	Operation 	CMD	Parameter 
 0xF0 0x55	0x04	0x00	0x02	0x043	0x01
-发送 F0550400024301 给QCoo硬件：
-1.	效果：QCoo会主动初始化姿态传感器一次。
-2.	参数：0x01 没有意义，只是为了防止误触发。
-3.	返回值：F0 55 01 00 10 0D 0A
-4.	注意：有些时候IIC总线会与姿态传感器断讯，如果发现这种情况，那么发送该条指令就会恢复通信。
+Send CMD F0550400024301 to QCoo serial port : 
+1.Effect : QCoo will initialize gyro in setup function initially 。
+2.Parameter : 0x01 has no meaning ,0x01 prevent parsing error 
+3.Return Value : F0 55 01 00 10 0D 0A
+4.Notice : IIC can stop ,if you in Effect Mode ,so we have to reinitialize the IIC Bus .
 
-十三、查询电压		：		0x17
-起始码	长度标识	命令ID	动作	命令字	参数
+Fifteen 、Query Voltage 		：		0x17
+Stat Code	Length	CMDID	Operation	CMD 	Parameter 
 0xF0 0x55	0x04	0x00	0x02	0x017	0x0A
-发送F055040002170A 给QCoo硬件：
-1.	效果：无实际效果，在APP端会收到蓝牙的Notify信息，内容为当前QCoo电压，形式为字符串
-2.	参数：0x0A无实际意义，只是为了防止误触发
-3.	返回值：电压值，例如：4.2；此返回值为字符串模式
-4.	注意：这个电压值可以大致反映电池的电量状态，接收注意是字符串类型。
+Send CMD F055040002170A to QCoo serial port  
+1.Effect：while QCoo get the CMD ,QCoo will return a voltage message to serial port;
+2.Parameter：Parameter 0x0A has no meanings,0x0A prevent parsing CMD with Mistake.
+3.Return Value：voltage ,example 4.2;
+4.Notice : This value can describe the voltage of lithium battery ,and the return type is String type.
 
-十四、查询充电状态		：		0x18
-起始码	长度标识	命令ID	动作	命令字	参数
+
+Sixteen 、Query Charging Status 		：		0x18
+Start Code 	Length 	CMD ID	Operation	CMD	Parameter 
 0xF0 0x55	0x04	0x00	0x02	0x018	0x0A
-发送F055040002180A 给QCoo硬件：
-1.	效果：无实际效果，在APP端会收到蓝牙的Notify信息，内容为当前QCoo的充电状态，形式为字符串。
-2.	参数：0x0A无实际意义，只是为了防止误触发。
-3.	返回值：充电状态数值，“0”代表没有在充电，“1”代表在充电。
-4.	注意：APP上没使用该指令，仅供开发者参考，配合电压查询的话可以预判电池充电状态（饱和或者在充电）
+Send  CMD F055040002180A to QCoo serial Port
+1.  Effect：while QCoo get the CMD ,QCoo will return a Charging State message to serial port;
+2.  Parameter : Parameter 0x0A has no meanings,0x0A prevent parsing CMD with Mistake.
+3.  Return Value : value 0 means not in charging ,and 1 means charging .
+4.  Notice：APP has not use this CMD ,developer can get information if necessary .
+
+Seventeen、Developr Mode    :    0x05
+Start Code 	Length 	CMD ID	Operation 	CMD 	Parameter 
+0xF0 0x55	0x04	0x00	0x02	0x06	0x01
+Send CMD  F0550400020601 to QCoo Serial port  : 
+4.Effect : Switch Qcoo to developer Mode ,the CMD is 0x06 and the Parameter 0x01 means entered the developr Mode
+Parameter  0x00 means quite Devoloper Mode ;
+5.Return :None
+6.Notice : if you enter the devoloper Mode all the power management funtion will be disable .
+
 
 
 
